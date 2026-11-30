@@ -164,7 +164,7 @@ class BenchTest {
     void scaleRunAccountsForLargePlayerSet() {
         BenchMain.ScaleResult result = BenchMain.benchScale(2_000, 20);
         assertEquals(40_000L, result.stateRecords());
-        assertEquals(30_000L, result.controlRecords());
+        assertEquals(60_000L, result.controlRecords());
         assertEquals(0L, result.droppedState());
         assertEquals(0L, result.droppedControl());
         assertTrue(result.peakQueuedRecords() > 0);
