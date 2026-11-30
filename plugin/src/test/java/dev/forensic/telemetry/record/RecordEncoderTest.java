@@ -264,8 +264,8 @@ class RecordEncoderTest {
     @Test
     @DisplayName("unknown control markers are recognised as control but not mapped")
     void unknownMarker() {
-        assertNull(ControlKind.fromMarkerOrNull(0x92));
-        assertTrue(ControlKind.isControlByte(0x92));
+        assertNull(ControlKind.fromMarkerOrNull(0x93));
+        assertTrue(ControlKind.isControlByte(0x93));
         assertTrue(ControlKind.isControlByte(0xFF));
     }
 
