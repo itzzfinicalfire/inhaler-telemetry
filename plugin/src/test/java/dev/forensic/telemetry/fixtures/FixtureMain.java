@@ -106,6 +106,11 @@ public final class FixtureMain {
         RecordEncoder.encodeTotemPop(buf, base, 203, 1, 8);
         base += 32;
         RecordEncoder.encodeWindCharge(buf, base, 204, 1, 7, 91);
+        base += 32;
+        RecordEncoder.encodePlace(buf, base, 205, 1, 7, 10, 64, -3,
+                ItemCategory.OBSIDIAN, ControlFlags.PLACE_CANCELLED);
+        base += 32;
+        RecordEncoder.encodeSwing(buf, base, 206, 1, 7, 0, 0);
         return buf;
     }
 
