@@ -36,7 +36,7 @@ This is an instantaneous server-observed combat-event box, **not** a historical 
 
 **Still open:** explicit entity lifecycle/spawn-despawn context, a complete non-square AABB representation, and any trustworthy client-packet-time or lag-compensated view. The current record must not be presented as solving those problems.
 
-Design a backwards-compatible schema extension before changing the fixed-width record layout. Prefer a separately versioned typed context record or companion sidecar segment over squeezing variable entity metadata into the existing 32-byte slot.
+Schema v3 implements a constrained 32-byte `TARGET_BOX` record. It is not a general variable-size AABB format: the collector emits it only when a square-horizontal server box can be reconstructed exactly from float32 values. A future schema extension is still required for non-square bounds or richer per-entity dimensions.
 
 The target-context contract should include:
 
@@ -45,8 +45,8 @@ The target-context contract should include:
 | Schema and capabilities | Explicit version and capability bits; unknown optional records remain skippable |
 | Session and tick | Session epoch and server tick, with source ordering semantics |
 | Entity identity | Session-scoped entity ID and canonical entity type |
-| Bounds | World-space AABB min/max XYZ from the server's actual bounding box at the observation point |
-| Pose and state | Pose identifier and relevant dimensions/state at that tick |
+| Bounds | Server-observed world-space AABB. v3 stores minXYZ, shared X/Z width, and maxY; maxX/maxZ are reconstructed only after exact float32 square-width verification. Otherwise unavailable |
+| Pose and state | Stable player pose code at the combat event; non-player pose is explicitly UNKNOWN |
 | Lifecycle | Spawn/despawn/validity boundaries to prevent stale entity joins |
 | Provenance | Capture source, server/API version, and whether a value is exact, derived, or unavailable |
 | Quality | Explicit missing/invalid flags; never substitute plausible defaults |
@@ -55,12 +55,12 @@ An instantaneous server AABB is not the same as a historical client-view or lag-
 
 ### Compatibility rollout
 
-1. Publish schema semantics before implementation.
-2. Add readers first; unknown optional records must be skipped without desynchronizing the stream.
-3. Add capture behind an explicit feature flag and declare capabilities in session metadata.
-4. Test old collector to new cloud, new collector to old cloud, mixed-version sessions, unknown records, gaps, restarts, and malformed bounds.
-5. Preserve existing v1/v2 offsets and meanings. Introduce a new schema version for incompatible changes.
-6. Keep observer work bounded on the game thread; expensive serialization and network work stay asynchronous.
+1. **Done:** publish schema v3 semantics and the `TARGET_BOX` byte layout.
+2. **Done:** add cloud decoding while retaining v1/v2 readers.
+3. **Done:** add capture behind `capture.target-boxes` and stable entity/pose codes.
+4. **In progress:** test old collector/new cloud, new collector/old cloud rejection, mixed-version sessions, unknown records, gaps, restarts, and malformed bounds.
+5. **Done for v3:** preserve existing v1/v2 offsets and meanings; add a new schema version for the new record.
+6. **Open:** measure bounding-box API allocation and event-path overhead on live Paper servers; keep network work asynchronous.
 
 ## Workstream 2 — independent ground-truth dataset
 
