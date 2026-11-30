@@ -31,7 +31,7 @@ public record CaptureFlags(
     /** Backwards-compatible constructor for callers that predate target-box capture. */
     public CaptureFlags(boolean crystal, boolean anchor, boolean slotSwap, boolean interact,
             boolean swing, boolean attackContext) {
-        this(crystal, anchor, slotSwap, interact, swing, attackContext, true);
+        this(crystal, anchor, slotSwap, interact, swing, attackContext, false);
     }
 
     public static CaptureFlags all() {
