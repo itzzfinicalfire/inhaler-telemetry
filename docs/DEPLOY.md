@@ -45,7 +45,7 @@ The server UUID must match the row on the ingest side. The `key-id` names the se
 Start the server. The log should show:
 
 ```text
-forensic-telemetry enabled: session=..., buffer=67108864 bytes, recordSchema=v2, envelopeSchema=v2
+forensic-telemetry enabled: session=..., buffer=67108864 bytes, recordSchema=v3, envelopeSchema=v3
 ```
 
 Join the server, walk around, hit something. Uploads begin after the first flush interval, which is two seconds by default.
@@ -76,11 +76,12 @@ capture:
   interact: true
   swing: true
   attack-context: true
+  target-boxes: true
 ```
 
 Turning a family off stops those records only. State, attacks, damage, deaths, and gap accounting keep running, so a disabled family cannot make a session look quieter than it was. `attack-context` covers the mace family: fall distance, attack cooldown, held category, victim category, and wind charge launches.
 
-Schema v2 is the default. The plugin still ingests v1 segments, and a v2 reader skips unknown control markers instead of failing the segment.
+Schema v3 is the default. The cloud accepts v1, v2, and v3 envelopes and segments. TARGET_BOX captures the server-observed AABB at a combat event using a compact square-horizontal representation; unsupported bounds are omitted, and the cloud returns INSUFFICIENT_DATA instead of using assumed dimensions.
 
 ## Secrets and rotation
 
