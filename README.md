@@ -93,6 +93,12 @@ Schema v2, tested against Paper/Purpur 1.21.11 on Java 21. The collector is usab
 
 The plugin is published as `forensic-telemetry` in `plugin.yml`. The collector in this tree is version `0.2.0`. The `v0.1.0` release is the schema v1 collector. It still works, but it does not emit the v2 mechanic records.
 
+## Scale readiness
+
+The collector/cloud path has a dedicated [scale-readiness programme](docs/SCALE_READINESS.md) covering target-context capture, schema evolution, independent ground-truth collection, human-play validation, measurement methodology, and staged capacity testing. This is a roadmap, not a claim of exact hitbox capture or demonstrated thousands-player capacity.
+
+The cloud-side plan is maintained in [Inhaler-AC](https://github.com/itzzfinicalfire/Inhaler-AC-/blob/research/scale-readiness-roadmap/docs/SCALE_READINESS.md).
+
 ## License
 
 MIT. See `LICENSE`.
