@@ -20,7 +20,12 @@ package dev.forensic.telemetry.record;
  * <em>ring write order</em>, which is event order on the main thread. It wraps at 256; more than
  * 256 control records in one tick is already a capture anomaly, not a normal fight.
  *
- * <p>Payload layouts (offsets relative to record start; bytes 0 marker, 1 sequence, 2-3 zero):
+ * <p>Schema v3 adds TARGET_BOX (0x92), whose bytes 2-3 carry entity-type and pose codes.
+ * Its payload stores minX/minY/minZ, shared horizontal width, and maxY; maxX/maxZ are
+ * reconstructed only after the collector proves an exact float32 round trip.
+ *
+ * <p>Payload layouts (offsets relative to record start; bytes 0 marker, 1 sequence; bytes 2-3
+ * are reserved zero except for TARGET_BOX):
  *
  * <ul>
  *   <li>ATTACK (0x80, HIGH): tick@4, attackerEntityId@8, victimEntityId@12, damageBits(float)@16.
