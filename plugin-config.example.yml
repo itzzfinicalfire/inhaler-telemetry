@@ -42,10 +42,9 @@ upload:
   timestamp-skew-tolerance-ms: 30000
 
 schema:
-  # v2 adds intra-tick ordering and combat-mechanic records. The reader still
-  # decodes v1 segments.
-  record-version: 2
-  envelope-version: 2
+  # v3 adds exact square-horizontal target boxes. The reader still decodes v1/v2.
+  record-version: 3
+  envelope-version: 3
 
 capture:
   # Per-family listener toggles. These stop records from being offered; state,
@@ -59,6 +58,9 @@ capture:
   # Fall distance, attack cooldown, held category, victim category, and wind
   # charge launches. This is the mace/crit family.
   attack-context: true
+  # Server-observed target AABB, entity type and pose at combat events.
+  # Non-square or non-round-trippable bounds are omitted, never approximated.
+  target-boxes: true
 
 console-report:
   # Read-only shadow measurements printed to the server console. This NEVER
