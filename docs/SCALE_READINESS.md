@@ -128,3 +128,5 @@ This plan does not claim that the current schema captures exact target hitboxes.
 ## Implementation progress
 
 Collector implementation update: `plugin/src/main/java/dev/forensic/telemetry/bench/BenchMain.java` now includes a staged synthetic collector scale matrix (10, 50, 100, 250, 500, 1,000, and 2,000 simulated players). The run accounts for state/control records, ring draining, peak queued records, and dropped records. `BenchTest` verifies record accounting at 2,000 simulated players. This measures the collector hot path only; it is not a live Paper server or end-to-end capacity claim.
+
+The collector scale matrix prints peak queued ring records alongside throughput and loss counters. The 2,000-player test is an accounting smoke test; its zero-drop result is structural under the benchmark's drain policy and is not a capacity claim.
