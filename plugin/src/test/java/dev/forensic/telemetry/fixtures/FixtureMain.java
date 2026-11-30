@@ -84,7 +84,7 @@ public final class FixtureMain {
         ControlKind[] kinds = {
             ControlKind.HELD_SLOT, ControlKind.CRYSTAL_SPAWN, ControlKind.ATTACK_CTX,
             ControlKind.CRYSTAL_BREAK, ControlKind.INTERACT, ControlKind.ANCHOR_EXPLODE,
-            ControlKind.TOTEM_POP, ControlKind.WIND_CHARGE,
+            ControlKind.TOTEM_POP, ControlKind.WIND_CHARGE, ControlKind.PLACE, ControlKind.SWING,
         };
         ByteBuffer buf = ByteBuffer.allocateDirect(kinds.length * 32);
         int base = 0;
