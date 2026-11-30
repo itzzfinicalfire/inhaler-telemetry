@@ -47,6 +47,7 @@ public record TelemetryConfig(
         boolean captureInteract,
         boolean captureSwing,
         boolean captureAttackContext,
+        boolean captureTargetBoxes,
         Map<String, String> raw) {
 
     /** Per-tick record size: 32 B (§D.1). Asserted against by the encoder. */
@@ -107,8 +108,8 @@ public record TelemetryConfig(
                 i(v, "upload.backoff-initial-ms", 1000),
                 i(v, "upload.backoff-max-ms", 60000),
                 i(v, "upload.timestamp-skew-tolerance-ms", 30000),
-                i(v, "schema.record-version", 2),
-                i(v, "schema.envelope-version", 2),
+                i(v, "schema.record-version", 3),
+                i(v, "schema.envelope-version", 3),
                 bool(v, "telemetry.enabled", false),
                 bool(v, "console-report.enabled", false),
                 i(v, "console-report.interval-seconds", 30),
@@ -120,6 +121,7 @@ public record TelemetryConfig(
                 bool(v, "capture.interact", true),
                 bool(v, "capture.swing", true),
                 bool(v, "capture.attack-context", true),
+                bool(v, "capture.target-boxes", true),
                 Map.copyOf(v));
     }
 
@@ -131,7 +133,8 @@ public record TelemetryConfig(
                 captureSlotSwap,
                 captureInteract,
                 captureSwing,
-                captureAttackContext);
+                captureAttackContext,
+                captureTargetBoxes);
     }
 
     /**
