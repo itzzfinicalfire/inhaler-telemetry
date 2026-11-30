@@ -124,3 +124,7 @@ Run load generation in an isolated test environment, not customer production ser
 This plan does not claim that the current schema captures exact target hitboxes. It does not claim a labelled real-world assisted-play corpus, validated detection rates, a known false-positive rate, or demonstrated support for thousands of concurrent players. It does not authorize automated punishment. A collector benchmark alone does not establish cloud capacity.
 
 **Evidence first. Unknown stays unknown.**
+
+## Implementation progress
+
+Collector implementation update: `plugin/src/main/java/dev/forensic/telemetry/bench/BenchMain.java` now includes a staged synthetic collector scale matrix (10, 50, 100, 250, 500, 1,000, and 2,000 simulated players). The run accounts for state/control records, ring draining, peak queued records, and dropped records. `BenchTest` verifies record accounting at 2,000 simulated players. This measures the collector hot path only; it is not a live Paper server or end-to-end capacity claim.
