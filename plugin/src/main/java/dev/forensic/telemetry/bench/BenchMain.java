@@ -214,8 +214,8 @@ public final class BenchMain {
         long state = ring.offeredState();
         long control = ring.offeredControl();
         long total = state + control;
-        if (drained + ring.size() > total) {
-            throw new IllegalStateException("collector benchmark accounting exceeded offered records");
+        if (drained + ring.size() + ring.droppedState() + ring.droppedControl() != total) {
+            throw new IllegalStateException("collector benchmark could not account for every offered record");
         }
         return new ScaleResult(players, ticks, state, control, ring.droppedState(),
                 ring.droppedControl(), peak, (double) elapsed / ticks,
