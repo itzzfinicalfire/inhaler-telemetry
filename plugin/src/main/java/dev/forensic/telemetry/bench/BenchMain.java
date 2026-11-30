@@ -6,6 +6,8 @@ import dev.forensic.telemetry.observe.ObserverTask;
 import dev.forensic.telemetry.observe.PlayerSnapshot;
 import dev.forensic.telemetry.observe.TrackedPlayers;
 import dev.forensic.telemetry.record.RecordEncoder;
+import dev.forensic.telemetry.record.TargetEntityType;
+import dev.forensic.telemetry.record.TargetPose;
 import dev.forensic.telemetry.ring.GapTracker;
 import dev.forensic.telemetry.ring.TelemetryRing;
 import java.lang.management.ManagementFactory;
@@ -146,6 +148,8 @@ public final class BenchMain {
                     ring.offerAttack(t, entity, entity + 1, 6f);
                     ring.offerDamage(t, entity + 1, 6f, 3, entity);
                     ring.offerAttackCtx(t, entity, 2.5f, 0.9f, 4, 2, 1);
+                    ring.offerTargetBox(t, entity + 1, TargetEntityType.PLAYER, TargetPose.STANDING,
+                            t, 64, 0, t + 0.5, 65.5, 0.5);
                 }
             }
             if (ring.size() > 8192) {
