@@ -24,11 +24,17 @@ flowchart LR
 
 ## Current capture contract and known limits
 
-The current collector documents 32-byte state/control records, 20 Hz player snapshots, a 64 MiB off-heap ring, 64 KiB chunks, two-second sealing, HMAC-SHA256 request signing, and explicit gap records. State records include tick, session-scoped entity ID, position, yaw, pitch, movement flags, and ping. Control records preserve server-observed combat events and writer order within a tick.
+The collector now uses schema v3 by default while retaining v1/v2 record decoding. It documents 32-byte state/control records, 20 Hz player snapshots, a 64 MiB off-heap ring, 64 KiB chunks, two-second sealing, HMAC-SHA256 request signing, and explicit gap records. State records include tick, session-scoped entity ID, position, yaw, pitch, movement flags, and ping. Control records preserve server-observed combat events and writer order within a tick.
 
-This is useful forensic context, but it is **not an exact historical target-hitbox feed**. The current public schema does not provide a complete per-target AABB snapshot, canonical entity type, pose dimensions, or a client-packet-time view sample. Event callbacks are server observations; they do not reveal exact packet ordering inside a client burst. The cloud must not replace missing geometry with assumed dimensions and then describe the result as exact.
+Schema v3 adds `TARGET_BOX (0x92)` at combat events. It captures the server's actual bounding box, stable entity-type code, and player pose code. The 32-byte record uses a compact square-horizontal representation: minX/minY/minZ, shared X/Z width, and maxY. The collector emits it only when the source X/Z widths match and the float32 representation reconstructs maxX and maxZ exactly. Non-square or non-round-trippable boxes are omitted, not approximated. In the cloud, no matching target-box record means `box unknown` and `INSUFFICIENT_DATA`; there is no fallback to assumed vanilla dimensions.
+
+This is an instantaneous server-observed combat-event box, **not** a historical client-view or lag-compensated hitbox. Event callbacks do not reveal exact packet ordering inside a client burst. Lifecycle tracking and trustworthy packet-time evidence remain separate work.
 
 ## Workstream 1 — versioned target context
+
+**Implemented first pass:** schema v3 adds `TARGET_BOX 0x92`; the cloud reader retains v1/v2 and decodes v3; ingest accepts schema 1/2/3; the collector captures the actual server AABB, entity class, and player pose at combat events. The compact record is intentionally emitted only for square-horizontal bounds that round-trip exactly at float32 precision. Unsupported geometry is absent and must remain unscored.
+
+**Still open:** explicit entity lifecycle/spawn-despawn context, a complete non-square AABB representation, and any trustworthy client-packet-time or lag-compensated view. The current record must not be presented as solving those problems.
 
 Design a backwards-compatible schema extension before changing the fixed-width record layout. Prefer a separately versioned typed context record or companion sidecar segment over squeezing variable entity metadata into the existing 32-byte slot.
 
