@@ -4,6 +4,8 @@ import dev.forensic.telemetry.record.ControlFlags;
 import dev.forensic.telemetry.record.InteractKind;
 import dev.forensic.telemetry.record.ItemCategory;
 import dev.forensic.telemetry.record.VictimCategory;
+import dev.forensic.telemetry.record.TargetEntityType;
+import dev.forensic.telemetry.record.TargetPose;
 import dev.forensic.telemetry.ring.TelemetryRing;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -35,6 +37,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.BoundingBox;
 
 /**
  * Combat and presence listener: MONITOR only, read-only, main thread.
@@ -106,6 +109,16 @@ public final class CombatListener implements Listener {
 
         ring.offerAttack(tick, damager.getEntityId(), victim.getEntityId(), damage);
 
+        // Capture the server-observed target box at the combat event, not an assumed
+        // vanilla box reconstructed later. Unsupported/non-square boxes are omitted;
+        // the cloud treats the missing box as INSUFFICIENT_DATA.
+        if (flags.targetBox()) {
+            BoundingBox box = victim.getBoundingBox();
+            ring.offerTargetBox(tick, victim.getEntityId(), targetEntityType(victim),
+                    targetPose(victim), box.getMinX(), box.getMinY(), box.getMinZ(),
+                    box.getMaxX(), box.getMaxY(), box.getMaxZ());
+        }
+
         if (victim instanceof Player) {
             int damagerId = damager instanceof Player ? damager.getEntityId() : -1;
             ring.offerDamage(tick, victim.getEntityId(), damage, causeOrdinal, damagerId);
@@ -158,6 +171,23 @@ public final class CombatListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(PlayerDeathEvent event) {
         ring.offerDeath(Bukkit.getCurrentTick(), event.getEntity().getEntityId());
+    }
+
+    private static int targetEntityType(Entity entity) {
+        if (entity instanceof Player) return TargetEntityType.PLAYER;
+        if (entity instanceof EnderCrystal) return TargetEntityType.END_CRYSTAL;
+        if (entity instanceof LivingEntity) return TargetEntityType.LIVING_OTHER;
+        return TargetEntityType.OTHER;
+    }
+
+    private static int targetPose(Entity entity) {
+        if (!(entity instanceof Player player)) return TargetPose.UNKNOWN;
+        if (player.isSleeping()) return TargetPose.SLEEPING;
+        if (player.isRiptiding()) return TargetPose.SPIN_ATTACK;
+        if (player.isSwimming()) return TargetPose.SWIMMING;
+        if (player.isGliding()) return TargetPose.FALL_FLYING;
+        if (player.isSneaking()) return TargetPose.SNEAKING;
+        return TargetPose.STANDING;
     }
 
     // ── items and blocks ────────────────────────────────────────────────────

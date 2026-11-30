@@ -31,3 +31,12 @@ jobs:
         with:
           name: forensic-telemetry
           path: plugin/build/libs/*.jar
+
+      - name: Generate cross-language protocol fixtures
+        run: ./gradlew :plugin:dumpFixtures --no-daemon
+
+      - name: Upload protocol fixtures
+        uses: actions/upload-artifact@v4
+        with:
+          name: protocol-fixtures
+          path: plugin/build/fixtures/*.hex

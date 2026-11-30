@@ -20,7 +20,12 @@ package dev.forensic.telemetry.record;
  * <em>ring write order</em>, which is event order on the main thread. It wraps at 256; more than
  * 256 control records in one tick is already a capture anomaly, not a normal fight.
  *
- * <p>Payload layouts (offsets relative to record start; bytes 0 marker, 1 sequence, 2-3 zero):
+ * <p>Schema v3 adds TARGET_BOX (0x92), whose bytes 2-3 carry entity-type and pose codes.
+ * Its payload stores minX/minY/minZ, shared horizontal width, and maxY; maxX/maxZ are
+ * reconstructed only after the collector proves an exact float32 round trip.
+ *
+ * <p>Payload layouts (offsets relative to record start; bytes 0 marker, 1 sequence; bytes 2-3
+ * are reserved zero except for TARGET_BOX):
  *
  * <ul>
  *   <li>ATTACK (0x80, HIGH): tick@4, attackerEntityId@8, victimEntityId@12, damageBits(float)@16.
@@ -67,6 +72,11 @@ package dev.forensic.telemetry.record;
  *       ATTACK whenever the attacker is a player and capture.attack-context is on.
  *       Flag bit 6 marks a vanilla sweep, so multi-victim ticks can be separated from a
  *       multi-target attack.
+ *   <li>TARGET_BOX (0x92, HIGH): byte2 entityType, byte3 pose; tick@4, entityId@8,
+ *       minX@12, minY@16, minZ@20, horizontalWidth@24, maxY@28 (float32). maxX/maxZ
+ *       are reconstructed from the shared horizontal width. The collector emits this only
+ *       when the server AABB is square in X/Z and reconstructs exactly at float32 precision;
+ *       otherwise no record is emitted and geometry is unknown.
  * </ul>
  *
  * <p>Unknown markers are skipped by readers, never thrown: the slot size is fixed, so a future
@@ -90,7 +100,8 @@ public enum ControlKind {
     ANCHOR_EXPLODE(0x8E, Priority.HIGH),
     TOTEM_POP(0x8F, Priority.CRITICAL),
     WIND_CHARGE(0x90, Priority.HIGH),
-    ATTACK_CTX(0x91, Priority.HIGH);
+    ATTACK_CTX(0x91, Priority.HIGH),
+    TARGET_BOX(0x92, Priority.HIGH);
 
     /** Cloud gap_reason ordinals, in cloud enum order. Must match exactly. */
     public static final int GAP_RING_OVERFLOW = 0;

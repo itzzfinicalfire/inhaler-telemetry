@@ -228,6 +228,26 @@ public final class RecordEncoder {
         zeroTail(buf, base, 24, 32);
     }
 
+    /**
+     * Encodes a target AABB using the compact square-horizontal representation.
+     * The caller must verify the source X/Z widths and float32 reconstruction before offering.
+     */
+    public static void encodeTargetBox(ByteBuffer buf, int base, int tick, int sequence,
+            int entityId, int entityType, int pose, float minX, float minY, float minZ,
+            float horizontalWidth, float maxY) {
+        buf.put(base + RecordLayout.OFF_KIND, (byte) ControlKind.TARGET_BOX.marker());
+        buf.put(base + RecordLayout.OFF_CTRL_SEQ, (byte) (sequence & 0xFF));
+        buf.put(base + RecordLayout.OFF_TARGET_ENTITY_TYPE, (byte) entityType);
+        buf.put(base + RecordLayout.OFF_TARGET_POSE, (byte) pose);
+        buf.putInt(base + RecordLayout.OFF_TARGET_TICK, tick);
+        buf.putInt(base + RecordLayout.OFF_TARGET_ENTITY_ID, entityId);
+        buf.putFloat(base + RecordLayout.OFF_TARGET_MIN_X, minX);
+        buf.putFloat(base + RecordLayout.OFF_TARGET_MIN_Y, minY);
+        buf.putFloat(base + RecordLayout.OFF_TARGET_MIN_Z, minZ);
+        buf.putFloat(base + RecordLayout.OFF_TARGET_WIDTH, horizontalWidth);
+        buf.putFloat(base + RecordLayout.OFF_TARGET_MAX_Y, maxY);
+    }
+
     private static void zeroTail(ByteBuffer buf, int base, int from, int to) {
         for (int i = from; i < to; i++) {
             buf.put(base + i, (byte) 0);

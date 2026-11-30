@@ -16,7 +16,7 @@ Both use the same HMAC-SHA256 scheme. The method and path are part of the signed
 | `x-timestamp-ms` | Unix epoch milliseconds. The server accepts plus or minus 30 seconds. |
 | `x-nonce` | Base64 nonce. At least 16 random bytes. One per attempt. |
 | `x-session-epoch` | UUID for this plugin session. Changes on every server start. |
-| `x-schema-version` | Envelope schema version. `2` is current. `1` is still accepted. |
+| `x-schema-version` | Envelope schema version. `3` is current. `1` and `2` are still accepted. |
 | `x-signature` | Lowercase hex HMAC-SHA256 of the canonical string below. |
 
 The uploader does not set `content-length` explicitly. The HTTP client derives it from the body, and the signature covers the same byte count.
@@ -74,7 +74,7 @@ The `.zst` suffix is part of the object key. The payload is the raw 32-byte reco
       "segment_key": "seg/<server>/<epoch>/1200-1400.zst",
       "tick_start": 1200,
       "tick_end": 1400,
-      "schema_version": 2
+      "schema_version": 3
     }
   ],
   "players": [
@@ -135,7 +135,7 @@ Positions are full-precision floats. The wire format does not quantize them.
 |---:|---:|---|
 | 0 | 1 | kind marker, `0x80` to `0xFF` |
 | 1 | 1 | intra-tick sequence, uint8, writer order. `0` on v1 records means order unknown |
-| 2 | 2 | reserved, zero |
+| 2 | 2 | reserved, zero for ordinary controls; TARGET_BOX uses entity type and pose codes |
 | 4 | 4 | tick, int32 big-endian |
 | 8 | 24 | kind-specific payload |
 
@@ -167,6 +167,7 @@ Payload bytes are big-endian. Offsets are from the start of the record. Every pa
 | `0x8F` | TOTEM_POP | tick@4, entity@8 int32 |
 | `0x90` | WIND_CHARGE | tick@4, shooter@8, projectile@12 int32 |
 | `0x91` | ATTACK_CTX | tick@4, attacker@8, fall distance@12 float32, attack cooldown@16 float32, held category@20 uint8, flags@21 uint8, victim category@22 uint8 |
+| `0x92` | TARGET_BOX (schema v3) | entity type@2 uint8, pose@3 uint8, tick@4, entity@8 int32, minX@12, minY@16, minZ@20 float32, horizontal width@24 float32, maxY@28 float32; maxX/maxZ are reconstructed from the shared width |
 
 Gap reasons, in ordinal order: `0` RING_OVERFLOW, `1` SEND_FAILURE, `2` SESSION_START, `3` PLUGIN_DISABLE, `4` QUEUE_DROPPED, `5` INTERNAL_ERROR, `6` EVENT_QUEUE_OVERFLOW.
 
@@ -211,9 +212,11 @@ Cancelled events are recorded on purpose. A protection plugin blocking a crystal
 
 ### Compatibility
 
-- A v2 reader decodes v1 records. The only difference in the fixed fields is the sequence byte, which v1 wrote as zero.
+- A v3 reader decodes v1 and v2 records. The v2 sequence byte is writer order; v1 wrote zero for unknown ordering.
+- TARGET_BOX is emitted only when the server-observed AABB has equal X/Z widths and the float32 wire representation reconstructs both maxima exactly. Non-square or non-round-trippable boxes are omitted, never approximated; cloud geometry is then INSUFFICIENT_DATA.
+- TARGET_BOX entity type codes are 0 unknown, 1 player, 2 end crystal, 3 other living entity, 4 other. Pose codes are 0 unknown, 1 standing, 2 sneaking, 3 swimming, 4 fall-flying, 5 sleeping, 6 spin attack.
 - Unknown control markers are skipped by the reader. Slots are fixed size, so the next record still starts at the next 32-byte boundary. A reader that throws on an unknown marker is wrong.
-- The envelope accepts schema version 1 and 2. The segment descriptor names the version that produced its bytes.
+- The envelope accepts schema versions 1, 2, and 3. The segment descriptor names the version that produced its bytes.
 - Adding a new kind is not a breaking change. Changing an existing offset, width, or category number is.
 
 ### Verification status

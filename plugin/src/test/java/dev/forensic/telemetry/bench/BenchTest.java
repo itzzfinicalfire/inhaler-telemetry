@@ -158,4 +158,18 @@ class BenchTest {
                 "observer exceeds 1% of tick budget at " + ASSUMED_PLAYERS + " players: "
                         + totalNs + " ns/tick vs " + budgetNs + " ns/tick");
     }
+
+    @Test
+    @DisplayName("synthetic collector scale run accounts for 2,000 players without ring loss")
+    void scaleRunAccountsForLargePlayerSet() {
+        BenchMain.ScaleResult result = BenchMain.benchScale(2_000, 20);
+        assertEquals(40_000L, result.stateRecords());
+        assertEquals(70_000L, result.controlRecords());
+        assertEquals(0L, result.droppedState());
+        assertEquals(0L, result.droppedControl());
+        assertTrue(result.peakQueuedRecords() > 0);
+        assertTrue(result.nanosPerTick() > 0);
+        assertTrue(result.recordsPerSecond() > 0);
+    }
+
 }

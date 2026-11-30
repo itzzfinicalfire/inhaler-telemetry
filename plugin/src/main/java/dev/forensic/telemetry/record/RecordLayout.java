@@ -1,7 +1,7 @@
 package dev.forensic.telemetry.record;
 
 /**
- * Authoritative 32-byte record layout, schema v2.
+ * Authoritative 32-byte record layout, schema v3.
  *
  * <p>Every slot in the ring is exactly {@link dev.forensic.telemetry.TelemetryConfig#RECORD_BYTES}
  * bytes. Fixed size is what makes the ring branchless math (index {@code &} mask) instead of a
@@ -45,6 +45,26 @@ package dev.forensic.telemetry.record;
  * (the pre-v2 timeline behaviour) erases that order. v1 records have zero in this byte, which a
  * reader must interpret as "order unknown", not "first".
  *
+ * <h2>TARGET_BOX (schema v3, marker 0x92)</h2>
+ *
+ * <pre>
+ *  0     marker      0x92
+ *  1     sequence    uint8, intra-tick writer order
+ *  2     entityType  uint8, TargetEntityType code
+ *  3     pose        uint8, TargetPose code
+ *  4- 7  tick        int32 BE
+ *  8-11  entityId    int32 BE, session-scoped
+ * 12-15  minX        float32 BE
+ * 16-19  minY        float32 BE
+ * 20-23  minZ        float32 BE
+ * 24-27  width       float32 BE, shared X/Z horizontal width
+ * 28-31  maxY        float32 BE
+ * </pre>
+ *
+ * <p>The compact form is emitted only when the captured AABB has equal horizontal widths
+ * and the float32 reconstruction reproduces both maxima exactly. Otherwise the collector
+ * emits no TARGET_BOX and the cloud must report box unknown / INSUFFICIENT_DATA.
+ *
  * <h2>Kind discrimination</h2>
  *
  * <p>The marker is the FIRST byte. State records start with a non-negative int32 tick, whose
@@ -58,8 +78,8 @@ public final class RecordLayout {
 
     public static final int RECORD_BYTES = 32;
 
-    /** Schema version of this layout. v2 adds intra-tick sequence and combat-mechanic kinds. */
-    public static final int SCHEMA_VERSION = 2;
+    /** Schema version of this layout. v3 adds exact target-box snapshots. */
+    public static final int SCHEMA_VERSION = 3;
 
     // State record offsets.
     public static final int OFF_TICK = 0;
@@ -86,6 +106,17 @@ public final class RecordLayout {
     public static final int OFF_KIND = 0;
     public static final int OFF_CTRL_SEQ = 1;
     public static final int OFF_CTRL_TICK = 4;
+
+    // TARGET_BOX control payload offsets (marker/sequence/entity type/pose at 0..3).
+    public static final int OFF_TARGET_ENTITY_TYPE = 2;
+    public static final int OFF_TARGET_POSE = 3;
+    public static final int OFF_TARGET_TICK = 4;
+    public static final int OFF_TARGET_ENTITY_ID = 8;
+    public static final int OFF_TARGET_MIN_X = 12;
+    public static final int OFF_TARGET_MIN_Y = 16;
+    public static final int OFF_TARGET_MIN_Z = 20;
+    public static final int OFF_TARGET_WIDTH = 24;
+    public static final int OFF_TARGET_MAX_Y = 28;
 
     private RecordLayout() {}
 }

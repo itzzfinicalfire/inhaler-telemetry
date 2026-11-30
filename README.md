@@ -24,6 +24,7 @@ Combat mechanics get their own control records, because a crystal or anchor figh
 - totem pops
 - wind charge launches
 - attack context: fall distance, attack cooldown, held category, victim category, and movement flags
+- server-observed target AABB, entity type, and player pose at combat events; unsupported or non-square bounds are omitted, never guessed
 
 Each tick is a fixed 32-byte record. Control records carry a one-byte sequence number, stamped in ring write order, so place, break, and swap inside one tick stay in the order the server fired them. A v1 stream has zero there, which means "order unknown", not "first".
 
@@ -52,7 +53,7 @@ That is enforced in the build, not just in a policy note. A test walks the compi
 A healthy start logs:
 
 ```text
-forensic-telemetry enabled: session=..., buffer=67108864 bytes, recordSchema=v2, envelopeSchema=v2
+forensic-telemetry enabled: session=..., buffer=67108864 bytes, recordSchema=v3, envelopeSchema=v3
 ```
 
 If you see `telemetry.enabled=false: observing nothing`, the config is missing or sitting in the wrong folder. The plugin writes a default config when it cannot find yours, so check the path before editing anything else.
@@ -92,6 +93,12 @@ The collector does not ship any player data to a third party. It sends data to t
 Schema v2, tested against Paper/Purpur 1.21.11 on Java 21. The collector is usable now. Detector rules, thresholds, and calibration data are not part of this repository.
 
 The plugin is published as `forensic-telemetry` in `plugin.yml`. The collector in this tree is version `0.2.0`. The `v0.1.0` release is the schema v1 collector. It still works, but it does not emit the v2 mechanic records.
+
+## Scale readiness
+
+The collector/cloud path has a dedicated [scale-readiness programme](docs/SCALE_READINESS.md) covering target-context capture, schema evolution, independent ground-truth collection, human-play validation, measurement methodology, and staged capacity testing. This is a roadmap, not a claim of exact hitbox capture or demonstrated thousands-player capacity.
+
+The cloud-side plan is maintained in [Inhaler-AC](https://github.com/itzzfinicalfire/Inhaler-AC-/blob/research/scale-readiness-roadmap/docs/SCALE_READINESS.md).
 
 ## License
 

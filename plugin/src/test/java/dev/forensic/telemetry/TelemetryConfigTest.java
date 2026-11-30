@@ -21,6 +21,10 @@ class TelemetryConfigTest {
         assertEquals(64 * 1024, c.chunkBytes());
         assertEquals(32, TelemetryConfig.RECORD_BYTES);
         assertEquals(40, c.resyncIntervalTicks());
+        assertEquals(3, c.recordSchemaVersion());
+        assertEquals(3, c.envelopeSchemaVersion());
+        assertTrue(c.captureTargetBoxes());
+        assertTrue(c.captureFlags().targetBox());
         assertTrue(c.reportOnlyViolations().isEmpty());
         c.validate();
     }
@@ -29,6 +33,14 @@ class TelemetryConfigTest {
     @DisplayName("telemetry is off by default")
     void telemetryOffByDefault() {
         assertEquals(false, TelemetryConfig.defaults().enabled());
+    }
+
+    @Test
+    @DisplayName("target-box capture can be disabled explicitly")
+    void targetBoxCaptureToggle() {
+        TelemetryConfig c = TelemetryConfig.fromRaw(Map.of("capture.target-boxes", "false"));
+        assertFalse(c.captureTargetBoxes());
+        assertFalse(c.captureFlags().targetBox());
     }
 
     @Test

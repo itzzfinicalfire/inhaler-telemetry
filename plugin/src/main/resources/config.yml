@@ -49,10 +49,9 @@ upload:
   timestamp-skew-tolerance-ms: 30000
 
 schema:
-  # v2 adds intra-tick event ordering and combat-mechanic control records.
-  # The cloud still decodes v1 segments.
-  record-version: 2
-  envelope-version: 2
+  # v3 adds exact target-box snapshots. The cloud keeps v1/v2 decoding for old sessions.
+  record-version: 3
+  envelope-version: 3
 
 capture:
   # Per-family listener toggles. These only stop records from being offered;
@@ -66,6 +65,8 @@ capture:
   # Fall distance, attack cooldown, held-item category, victim category, and
   # wind-charge launches. This is the mace/crit family.
   attack-context: true
+  # Exact target AABBs at combat events; unsupported/non-square boxes remain unknown.
+  target-boxes: true
 
 console-report:
   # Read-only shadow measurements printed to the server console by polling the

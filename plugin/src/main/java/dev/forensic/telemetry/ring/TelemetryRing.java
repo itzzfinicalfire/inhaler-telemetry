@@ -355,6 +355,40 @@ public final class TelemetryRing {
     }
 
     /**
+     * Offers a target AABB only when its square horizontal dimensions can be reconstructed
+     * exactly from the float32 wire values. Unsupported/non-square boxes are not approximated:
+     * the cloud will report box unknown for that attack.
+     */
+    public boolean offerTargetBox(int tick, int entityId, int entityType, int pose,
+            double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+        float x0 = (float) minX;
+        float y0 = (float) minY;
+        float z0 = (float) minZ;
+        float x1 = (float) maxX;
+        float y1 = (float) maxY;
+        float z1 = (float) maxZ;
+        float widthX = (float) (maxX - minX);
+        float widthZ = (float) (maxZ - minZ);
+        if (!Float.isFinite(x0) || !Float.isFinite(y0) || !Float.isFinite(z0)
+                || !Float.isFinite(x1) || !Float.isFinite(y1) || !Float.isFinite(z1)
+                || !Float.isFinite(widthX) || widthX <= 0
+                || Float.floatToIntBits(widthX) != Float.floatToIntBits(widthZ)
+                || Float.floatToIntBits(x0 + widthX) != Float.floatToIntBits(x1)
+                || Float.floatToIntBits(z0 + widthX) != Float.floatToIntBits(z1)
+                || y1 <= y0) {
+            return false;
+        }
+        int off = beginControl(false);
+        if (off < 0) {
+            return false;
+        }
+        RecordEncoder.encodeTargetBox(buffer, off, tick, nextSequence(tick), entityId,
+                entityType, pose, x0, y0, z0, widthX, y1);
+        commitControl();
+        return true;
+    }
+
+    /**
      * Reserves the next control slot, applying the documented pressure policy. Returns the
      * buffer offset, or -1 when the incoming record was dropped.
      */

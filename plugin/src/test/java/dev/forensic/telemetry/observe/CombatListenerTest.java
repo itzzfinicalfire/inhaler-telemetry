@@ -125,7 +125,7 @@ class CombatListenerTest {
     }
 
     @Test
-    @DisplayName("player-vs-player damage emits ATTACK, DAMAGE, ATTACK_CTX, INTEREST in order")
+    @DisplayName("player-vs-player damage emits ATTACK, TARGET_BOX, DAMAGE, ATTACK_CTX, INTEREST in order")
     void pvpDamageOrder() {
         PlayerMock attacker = server.addPlayer("Attacker");
         PlayerMock victim = server.addPlayer("Victim");
@@ -137,11 +137,11 @@ class CombatListenerTest {
 
         List<ByteBuffer> records = drainRecords();
         assertEquals(
-                List.of(ControlKind.ATTACK, ControlKind.DAMAGE, ControlKind.ATTACK_CTX,
-                        ControlKind.INTEREST),
+                List.of(ControlKind.ATTACK, ControlKind.TARGET_BOX, ControlKind.DAMAGE,
+                        ControlKind.ATTACK_CTX, ControlKind.INTEREST),
                 kinds(records));
         // Sequence is writer order, so place/break/swap ordering survives same-tick sorting.
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             assertEquals(i, records.get(i).get(1) & 0xFF, "sequence at index " + i);
         }
         ByteBuffer ctx = first(records, ControlKind.ATTACK_CTX);

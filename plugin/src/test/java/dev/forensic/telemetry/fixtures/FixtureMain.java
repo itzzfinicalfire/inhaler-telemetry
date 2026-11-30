@@ -7,6 +7,8 @@ import dev.forensic.telemetry.record.ItemCategory;
 import dev.forensic.telemetry.record.RecordEncoder;
 import dev.forensic.telemetry.record.RecordLayout;
 import dev.forensic.telemetry.record.VictimCategory;
+import dev.forensic.telemetry.record.TargetEntityType;
+import dev.forensic.telemetry.record.TargetPose;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,6 +34,7 @@ public final class FixtureMain {
         writeScenario(out.resolve("scenario1.hex"), scenario1());
         writeScenario(out.resolve("scenario2.hex"), scenario2());
         writeScenario(out.resolve("scenario3-v2.hex"), scenario3());
+        writeScenario(out.resolve("scenario4-v3.hex"), scenario4());
         System.out.println("fixtures written to " + out.toAbsolutePath());
     }
 
@@ -84,7 +87,7 @@ public final class FixtureMain {
         ControlKind[] kinds = {
             ControlKind.HELD_SLOT, ControlKind.CRYSTAL_SPAWN, ControlKind.ATTACK_CTX,
             ControlKind.CRYSTAL_BREAK, ControlKind.INTERACT, ControlKind.ANCHOR_EXPLODE,
-            ControlKind.TOTEM_POP, ControlKind.WIND_CHARGE,
+            ControlKind.TOTEM_POP, ControlKind.WIND_CHARGE, ControlKind.PLACE, ControlKind.SWING,
         };
         ByteBuffer buf = ByteBuffer.allocateDirect(kinds.length * 32);
         int base = 0;
@@ -106,6 +109,21 @@ public final class FixtureMain {
         RecordEncoder.encodeTotemPop(buf, base, 203, 1, 8);
         base += 32;
         RecordEncoder.encodeWindCharge(buf, base, 204, 1, 7, 91);
+        base += 32;
+        RecordEncoder.encodePlace(buf, base, 205, 1, 7, 10, 64, -3,
+                ItemCategory.OBSIDIAN, ControlFlags.PLACE_CANCELLED);
+        base += 32;
+        RecordEncoder.encodeSwing(buf, base, 206, 1, 7, 0, 0);
+        return buf;
+    }
+
+    static ByteBuffer scenario4() {
+        // One schema-v3 target box emitted by the real encoder. Bounds use the
+        // compact square-horizontal representation; the cloud reconstructs maxX/maxZ.
+        ByteBuffer buf = ByteBuffer.allocateDirect(32);
+        RecordEncoder.encodeTargetBox(buf, 0, 300, 1, 8,
+                TargetEntityType.PLAYER, TargetPose.SWIMMING,
+                1.0f, 2.0f, 3.0f, 0.6f, 3.8f);
         return buf;
     }
 

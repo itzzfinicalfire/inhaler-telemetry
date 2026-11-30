@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.forensic.telemetry.record.ControlKind;
+import dev.forensic.telemetry.record.TargetEntityType;
+import dev.forensic.telemetry.record.TargetPose;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
@@ -169,9 +171,11 @@ class TelemetryRingTest {
         assertTrue(ring.offerTotemPop(16, 1));
         assertTrue(ring.offerWindCharge(17, 1, 91));
         assertTrue(ring.offerAttackCtx(18, 1, 2f, 0.9f, 4, 2, 1));
-        assertEquals(18, ring.size());
-        ByteBuffer dst = ByteBuffer.allocate(18 * 32);
-        assertEquals(18, ring.drainTo(dst, 18));
+        assertTrue(ring.offerTargetBox(19, 1, TargetEntityType.PLAYER, TargetPose.STANDING,
+                1.0, 2.0, 3.0, 1.6, 3.8, 3.6));
+        assertEquals(19, ring.size());
+        ByteBuffer dst = ByteBuffer.allocate(19 * 32);
+        assertEquals(19, ring.drainTo(dst, 19));
         dst.flip();
         ControlKind[] expected = {
             ControlKind.ATTACK, ControlKind.DAMAGE, ControlKind.DEATH,
@@ -179,7 +183,8 @@ class TelemetryRingTest {
             ControlKind.INTEREST, ControlKind.RESYNC, ControlKind.HELD_SLOT,
             ControlKind.PLACE, ControlKind.INTERACT, ControlKind.SWING,
             ControlKind.CRYSTAL_SPAWN, ControlKind.CRYSTAL_BREAK, ControlKind.ANCHOR_EXPLODE,
-            ControlKind.TOTEM_POP, ControlKind.WIND_CHARGE, ControlKind.ATTACK_CTX
+            ControlKind.TOTEM_POP, ControlKind.WIND_CHARGE, ControlKind.ATTACK_CTX,
+            ControlKind.TARGET_BOX
         };
         for (int i = 0; i < expected.length; i++) {
             assertEquals(expected[i], ControlKind.fromMarker(dst.get(i * 32)));
@@ -209,6 +214,29 @@ class TelemetryRingTest {
         assertEquals(ControlKind.SWING, ControlKind.fromMarker(dst.get(96)));
         assertEquals(0, dst.get(97) & 0xFF, "new tick resets the sequence");
         assertEquals(1, dst.get(129) & 0xFF);
+    }
+
+    @Test
+    @DisplayName("target box is captured only when square AABB round-trips exactly")
+    void targetBoxRequiresExactSquareWireGeometry() {
+        TelemetryRing ring = ring(4);
+        assertTrue(ring.offerTargetBox(10, 7, TargetEntityType.PLAYER, TargetPose.STANDING,
+                1.0, 2.0, 3.0, 1.6, 3.8, 3.6));
+        assertFalse(ring.offerTargetBox(10, 8, TargetEntityType.LIVING_OTHER, TargetPose.UNKNOWN,
+                1.0, 2.0, 3.0, 1.6, 3.8, 3.8), "non-square horizontal bounds must not be approximated");
+        ByteBuffer dst = ByteBuffer.allocate(32);
+        assertEquals(1, ring.drainTo(dst, 1));
+        assertEquals(ControlKind.TARGET_BOX, ControlKind.fromMarker(dst.get(0)));
+        assertEquals(TargetEntityType.PLAYER, dst.get(2) & 0xFF);
+        assertEquals(TargetPose.STANDING, dst.get(3) & 0xFF);
+        assertEquals(10, dst.getInt(4));
+        assertEquals(7, dst.getInt(8));
+        assertEquals(1.0f, dst.getFloat(12));
+        assertEquals(2.0f, dst.getFloat(16));
+        assertEquals(3.0f, dst.getFloat(20));
+        assertEquals(0.6f, dst.getFloat(24));
+        assertEquals(3.8f, dst.getFloat(28));
+        assertEquals(0, ring.size());
     }
 
     @Test

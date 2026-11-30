@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -38,6 +39,7 @@ class AsyncUploaderTest {
         final List<String> sequence = new ArrayList<>();
         final AtomicInteger inFlight = new AtomicInteger();
         final AtomicInteger maxInflight = new AtomicInteger();
+        final CountDownLatch putEntered = new CountDownLatch(1);
         final ConcurrentLinkedQueue<Integer> script = new ConcurrentLinkedQueue<>();
         final ConcurrentLinkedQueue<Integer> putScript = new ConcurrentLinkedQueue<>();
         volatile String scriptBody = "{\"status\":\"accepted\"}";
@@ -85,6 +87,7 @@ class AsyncUploaderTest {
         @Override
         public CompletableFuture<Result> put(String path, Request request) {
             recordPut(path, request);
+            putEntered.countDown();
             int now = inFlight.incrementAndGet();
             maxInflight.accumulateAndGet(now, Math::max);
             Integer status = putScript.poll();
@@ -381,7 +384,7 @@ class AsyncUploaderTest {
         String canonical =
                 "PUT\n" + path + "\n11111111-1111-1111-1111-111111111111\nk1\n"
                         + timestamp + "\n" + nonce + "\n"
-                        + "22222222-2222-2222-2222-222222222222\n2\n"
+                        + "22222222-2222-2222-2222-222222222222\n3\n"
                         + put.body().length + "\n" + digest;
         String expected =
                 EnvelopeSigner.hmacHex(
@@ -484,6 +487,8 @@ class AsyncUploaderTest {
         // in flight for 60s holding a permit, bytes staged.
         uploader.flushOnce();
         waitFor(() -> uploader.envelopesAccepted() >= 1, "envelope accepted");
+        assertTrue(endpoint.putEntered.await(5, TimeUnit.SECONDS),
+                "segment PUT must be in flight before shutdown begins");
         // stopAndFlush: settle loop times out on the blocked permit, then the
         // staged chunk is gap-recorded instead of vanishing.
         uploader.stopAndFlush(5000);
