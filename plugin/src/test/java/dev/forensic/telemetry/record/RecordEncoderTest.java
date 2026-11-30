@@ -219,6 +219,25 @@ class RecordEncoderTest {
     }
 
     @Test
+    @DisplayName("target box schema v3 layout preserves type, pose and float32 bounds")
+    void targetBoxLayout() {
+        ByteBuffer buf = slot();
+        RecordEncoder.encodeTargetBox(buf, 0, 42, 7, 99, TargetEntityType.PLAYER,
+                TargetPose.SWIMMING, 1.0f, 2.0f, 3.0f, 0.6f, 3.8f);
+        assertEquals(ControlKind.TARGET_BOX, ControlKind.fromMarker(buf.get(0)));
+        assertEquals(7, buf.get(1) & 0xFF);
+        assertEquals(TargetEntityType.PLAYER, buf.get(2) & 0xFF);
+        assertEquals(TargetPose.SWIMMING, buf.get(3) & 0xFF);
+        assertEquals(42, buf.getInt(4));
+        assertEquals(99, buf.getInt(8));
+        assertEquals(1.0f, buf.getFloat(12));
+        assertEquals(2.0f, buf.getFloat(16));
+        assertEquals(3.0f, buf.getFloat(20));
+        assertEquals(0.6f, buf.getFloat(24));
+        assertEquals(3.8f, buf.getFloat(28));
+    }
+
+    @Test
     @DisplayName("control reserved bytes and tail are zero")
     void controlReservedZero() {
         ByteBuffer buf = slot();
