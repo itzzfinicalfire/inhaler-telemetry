@@ -93,6 +93,14 @@ Schema v2, tested against Paper/Purpur 1.21.11 on Java 21. The collector is usab
 
 The plugin is published as `forensic-telemetry` in `plugin.yml`. The collector in this tree is version `0.2.0`. The `v0.1.0` release is the schema v1 collector. It still works, but it does not emit the v2 mechanic records.
 
+## Scale readiness and research status
+
+The collector is only one component of the larger Inhaler validation pipeline. The five remaining evidence gates—scene-context fidelity, independently labelled data, real-human evaluation, statistical false-positive measurement, and end-to-end capacity—are documented in the [Scale-readiness programme](docs/SCALE_READINESS.md).
+
+That programme is deliberately explicit about what is and is not implemented. The current v2 record does not contain exact target AABBs, entity type/pose, or exact client packet-time view state. Synthetic fixtures validate deterministic encoding and capture behaviour; they do not establish detector accuracy against human gameplay. No thousand-player capacity claim is made until the complete ingest-to-analysis path has passed staged load and recovery tests.
+
+The scale-readiness document links the [wire protocol](docs/PROTOCOL.md), [deployment guide](docs/DEPLOY.md), [privacy policy](docs/PRIVACY.md), and collector source. All five readiness gates are currently open.
+
 ## License
 
 MIT. See `LICENSE`.

@@ -1,5 +1,7 @@
 # Wire format
 
+> For the planned scene-context extension, validation corpus, evaluation methodology, and staged capacity gates, see the [Scale-readiness programme](SCALE_READINESS.md). The current v2 wire format below does not yet encode exact target AABBs, entity type/pose, or exact client packet-time view state.
+
 Two request types reach the ingest service:
 
 - `POST /v1/telemetry` with a JSON envelope and a record stream inside the envelope's segment objects
