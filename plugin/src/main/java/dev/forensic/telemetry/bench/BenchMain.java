@@ -42,12 +42,12 @@ public final class BenchMain {
         System.out.printf("%-28s %12.1f%n", "combat tick (40 players)", benchCombatTick(40, 20_000));
         System.out.println();
         System.out.println("== synthetic collector scale (not end-to-end capacity) ==");
-        System.out.printf("%-9s %12s %12s %12s %12s%n",
-                "players", "ns/tick", "records/s", "drop-state", "drop-control");
+        System.out.printf("%-9s %12s %12s %12s %12s %12s%n",
+                "players", "ns/tick", "records/s", "peak-queued", "drop-state", "drop-control");
         for (int players : new int[] {10, 50, 100, 250, 500, 1000, 2000}) {
             ScaleResult r = benchScale(players, 200);
-            System.out.printf("%-9d %12.0f %12.0f %12d %12d%n",
-                    r.players(), r.nanosPerTick(), r.recordsPerSecond(),
+            System.out.printf("%-9d %12.0f %12.0f %12d %12d %12d%n",
+                    r.players(), r.nanosPerTick(), r.recordsPerSecond(), r.peakQueuedRecords(),
                     r.droppedState(), r.droppedControl());
         }
 
