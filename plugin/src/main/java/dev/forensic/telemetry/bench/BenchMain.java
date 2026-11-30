@@ -204,6 +204,8 @@ public final class BenchMain {
                     ring.offerAttack(t, entity, entity + 1, 6f);
                     ring.offerDamage(t, entity + 1, 6f, 3, entity);
                     ring.offerAttackCtx(t, entity, 2.5f, 0.9f, 4, 2, 1);
+                    ring.offerTargetBox(t, entity + 1, TargetEntityType.PLAYER, TargetPose.STANDING,
+                            t, 64, 0, t + 0.5, 65.5, 0.5);
                 }
             }
             peak = Math.max(peak, ring.size());
